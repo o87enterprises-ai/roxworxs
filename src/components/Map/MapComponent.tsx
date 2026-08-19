@@ -1,3 +1,4 @@
+import React from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Circle } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -10,19 +11,19 @@ L.Icon.Default.mergeOptions({
   shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
 });
 
-// Custom Gold Star Icon for Eureka pins
+// Custom Gold Star Icon
 const goldIcon = new L.DivIcon({
   className: 'custom-div-icon',
-  html: `<div style="background-color: #FFD700; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid #0a0a0a; box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);">⭐</div>`,
+  html: `<div style="font-size:24px;">⭐</div>`,
   iconSize: [24, 24],
   iconAnchor: [12, 12],
 });
 
-// New Team & Comms Markers (Placeholders)
-const baseIcon = new L.DivIcon({ html: '<div style="background:#4ade80; width:20px; height:20px; border-radius:4px; color:black; font-weight:bold; display:flex; justify-content:center; align-items:center; border:2px solid #0a0a0a;">B</div>', iconSize: [20,20], iconAnchor:[10,10] });
-const leadIcon = new L.DivIcon({ html: '<div style="background:#3b82f6; width:20px; height:20px; border-radius:50%; color:white; font-weight:bold; display:flex; justify-content:center; align-items:center; border:2px solid #0a0a0a;">L</div>', iconSize: [20,20], iconAnchor:[10,10] });
-const crewIcon = new L.DivIcon({ html: '<div style="background:#f59e0b; width:20px; height:20px; border-radius:50%; color:white; font-weight:bold; display:flex; justify-content:center; align-items:center; border:2px solid #0a0a0a;">C</div>', iconSize: [20,20], iconAnchor:[10,10] });
-const radioIcon = new L.DivIcon({ html: '<div style="background:#ec4899; width:24px; height:24px; border-radius:50%; color:white; font-weight:bold; display:flex; justify-content:center; align-items:center; border:2px solid #0a0a0a; box-shadow: 0 0 15px rgba(236, 72, 153, 0.6);">📡</div>', iconSize: [24,24], iconAnchor:[12,12] });
+// Team & Comms Markers
+const baseIcon = new L.DivIcon({ html: '<div style="background:#333;color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:bold;">B</div>', iconSize: [20, 20], iconAnchor: [10, 10] });
+const leadIcon = new L.DivIcon({ html: '<div style="background:#333;color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:bold;">L</div>', iconSize: [20, 20], iconAnchor: [10, 10] });
+const crewIcon = new L.DivIcon({ html: '<div style="background:#333;color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:bold;">C</div>', iconSize: [20, 20], iconAnchor: [10, 10] });
+const radioIcon = new L.DivIcon({ html: '<div style="font-size:24px;">📡</div>', iconSize: [24, 24], iconAnchor: [12, 12] });
 
 const PLACEHOLDER_EUREKAS = [
   { id: 1, lat: 40.7128, lng: -74.0060, desc: "Found a massive quartz vein!", directions: "Follow the river north." },
@@ -40,44 +41,36 @@ const PLACEHOLDER_LOCATION = { lat: 40.7210, lng: -74.0500 };
 
 export default function MapComponent() {
   return (
-    <MapContainer center={[PLACEHOLDER_LOCATION.lat, PLACEHOLDER_LOCATION.lng]} zoom={13} style={{ height: '100%', width: '100%', borderRadius: '12px' }}>
-      {/* TERRAIN MAP TILES (OpenTopoMap) */}
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://opentopomap.org">OpenTopoMap</a>'
-        url="https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png"
-      />
-      
-      {/* Placeholder Eureka Markers */}
-      {PLACEHOLDER_EUREKAS.map((e) => (
-        <Marker key={e.id} position={[e.lat, e.lng]} icon={goldIcon}>
-          <Popup>
-            <div className="p-2 text-center">
-              <strong className="gold-text">Eureka!</strong>
-              <p className="text-sm">{e.desc}</p>
-              <p className="text-xs text-gray-400 mt-1"><strong>Directions:</strong> {e.directions}</p>
-            </div>
-          </Popup>
-        </Marker>
-      ))}
-
-      {/* Team & Comms Markers */}
-      {PLACEHOLDER_TEAM.map((t) => (
-        <Marker key={t.id} position={[t.lat, t.lng]} icon={t.icon}>
-          <Popup><span className="font-bold">{t.label}</span></Popup>
-        </Marker>
-      ))}
-
-      {/* Live Location Pulse Dot */}
-      <Circle 
-        center={[PLACEHOLDER_LOCATION.lat, PLACEHOLDER_LOCATION.lng]} 
-        pathOptions={{ color: '#00bfff', fillColor: '#00bfff', fillOpacity: 0.2, weight: 2 }}
-        radius={150} 
-      />
-      <Circle 
-        center={[PLACEHOLDER_LOCATION.lat, PLACEHOLDER_LOCATION.lng]} 
-        pathOptions={{ color: '#00bfff', fillColor: '#00bfff', fillOpacity: 1, weight: 0 }}
-        radius={10}
-      />
-    </MapContainer>
+    <div className="relative w-full h-full">
+      <MapContainer
+        center={[PLACEHOLDER_LOCATION.lat, PLACEHOLDER_LOCATION.lng]}
+        zoom={14}
+        style={{ height: '100%', width: '100%', zIndex: 10 }}
+      >
+        <TileLayer
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        />
+        {PLACEHOLDER_EUREKAS.map((e) => (
+          <Marker key={e.id} position={[e.lat, e.lng]} icon={goldIcon}>
+            <Popup>
+              <strong>Eureka!</strong>
+              <p>{e.desc}</p>
+              <p><em>Directions: {e.directions}</em></p>
+            </Popup>
+          </Marker>
+        ))}
+        {PLACEHOLDER_TEAM.map((t) => (
+          <Marker key={t.id} position={[t.lat, t.lng]} icon={t.icon}>
+            <Popup>{t.label}</Popup>
+          </Marker>
+        ))}
+        <Circle
+          center={[PLACEHOLDER_LOCATION.lat, PLACEHOLDER_LOCATION.lng]}
+          radius={20}
+          pathOptions={{ color: '#FFD700', fillColor: '#FFD700', fillOpacity: 0.8 }}
+        />
+      </MapContainer>
+    </div>
   );
 }
