@@ -1,24 +1,24 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 
 interface MiniCompassClockProps {
   onExpand: () => void;
 }
 
-const MiniCompassClock: React.FC<MiniCompassClockProps> = ({ onExpand }) => {
+export default function MiniCompassClock({ onExpand }: MiniCompassClockProps) {
   const [time, setTime] = useState(new Date());
   const [orientation, setOrientation] = useState(0);
 
-  // Update clock every second
   useEffect(() => {
     const timer = setInterval(() => setTime(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
 
-  // Listen to device orientation for compass
   useEffect(() => {
     const handleOrientation = (event: DeviceOrientationEvent) => {
-      if (event.webkitCompassHeading !== undefined && event.webkitCompassHeading !== null) {
-        setOrientation(event.webkitCompassHeading);
+      // Use type assertion for webkitCompassHeading
+      const compassHeading = (event as any).webkitCompassHeading;
+      if (compassHeading !== null && compassHeading !== undefined) {
+        setOrientation(compassHeading);
       } else if (event.alpha !== null) {
         setOrientation(360 - event.alpha);
       }
@@ -30,7 +30,7 @@ const MiniCompassClock: React.FC<MiniCompassClockProps> = ({ onExpand }) => {
   const seconds = time.getSeconds();
   const minutes = time.getMinutes();
   const hours = time.getHours();
-  const secondDeg = seconds * 6;
+  // const secondDeg = seconds * 6;  // removed – unused
   const minuteDeg = minutes * 6 + seconds * 0.1;
   const hourDeg = (hours % 12) * 30 + minutes * 0.5;
 
@@ -47,7 +47,7 @@ const MiniCompassClock: React.FC<MiniCompassClockProps> = ({ onExpand }) => {
         <span className="absolute right-1 top-1/2 -translate-y-1/2">E</span>
       </div>
 
-      {/* Compass Needle (rotates with device orientation) */}
+      {/* Compass Needle */}
       <div
         className="absolute inset-0 pointer-events-none transition-transform duration-100 ease-out flex items-center justify-center"
         style={{ transform: `rotate(${-orientation}deg)` }}
@@ -56,7 +56,7 @@ const MiniCompassClock: React.FC<MiniCompassClockProps> = ({ onExpand }) => {
         <div className="w-1 h-8 bg-gray-300 rounded-full relative bottom-2" />
       </div>
 
-      {/* Clock Hands (always visible in center) */}
+      {/* Clock Hands */}
       <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
         <div
           className="w-1 h-5 bg-yellow-400 rounded-full absolute bottom-1/2 origin-bottom transition-all"
@@ -70,6 +70,4 @@ const MiniCompassClock: React.FC<MiniCompassClockProps> = ({ onExpand }) => {
       </div>
     </button>
   );
-};
-
-export default MiniCompassClock;
+}
